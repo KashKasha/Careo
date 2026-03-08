@@ -1,11 +1,15 @@
 import React from "react";
-import { ActivityIndicator } from "react-native";
-import { Button as HeroButton } from "heroui-native";
+import {
+  Pressable,
+  Text,
+  ActivityIndicator,
+  type PressableProps,
+} from "react-native";
 import { colors } from "@/constants/theme";
 
 type ButtonVariant = "primary" | "outline" | "danger";
 
-interface ButtonProps {
+interface ButtonProps extends Omit<PressableProps, "children"> {
   title: string;
   onPress: () => void;
   variant?: ButtonVariant;
@@ -13,10 +17,25 @@ interface ButtonProps {
   disabled?: boolean;
 }
 
-const variantMap: Record<ButtonVariant, string> = {
-  primary: "primary",
-  outline: "ghost",
-  danger: "danger",
+const variantStyles: Record<
+  ButtonVariant,
+  { container: string; text: string; loaderColor: string }
+> = {
+  primary: {
+    container: "bg-primary",
+    text: "text-white font-semibold text-base",
+    loaderColor: "#FFFFFF",
+  },
+  outline: {
+    container: "bg-transparent border-2 border-primary",
+    text: "text-primary font-semibold text-base",
+    loaderColor: colors.primary,
+  },
+  danger: {
+    container: "bg-red-500",
+    text: "text-white font-semibold text-base",
+    loaderColor: "#FFFFFF",
+  },
 };
 
 export default function Button({
@@ -25,19 +44,25 @@ export default function Button({
   variant = "primary",
   loading = false,
   disabled = false,
+  ...rest
 }: ButtonProps) {
+  const style = variantStyles[variant];
+  const isDisabled = disabled || loading;
+
   return (
-    <HeroButton
-      variant={variantMap[variant] as any}
+    <Pressable
       onPress={onPress}
-      isDisabled={disabled || loading}
-      className="h-14 rounded-full px-8 w-full"
+      disabled={isDisabled}
+      className={`h-14 rounded-full items-center justify-center px-8 ${style.container} ${
+        isDisabled ? "opacity-50" : "active:opacity-80"
+      }`}
+      {...rest}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "outline" ? colors.primary : "#fff"} />
+        <ActivityIndicator color={style.loaderColor} />
       ) : (
-        <HeroButton.Label>{title}</HeroButton.Label>
+        <Text className={style.text}>{title}</Text>
       )}
-    </HeroButton>
+    </Pressable>
   );
 }

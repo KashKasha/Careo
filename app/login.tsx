@@ -6,7 +6,8 @@ import {
   Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { Input, Label, TextField } from "heroui-native";
+import { TextInput } from "react-native";
+import { colors } from "@/constants/theme";
 import { setLoggedIn } from "@/services/storage";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
@@ -72,18 +73,15 @@ export default function LoginScreen() {
               </View>
 
               {/* Phone input */}
-              <View className="flex-1">
-                <TextField>
-                  <Input
-                    placeholder="555 123 456"
-                    keyboardType="phone-pad"
-                    value={phone}
-                    onChangeText={setPhone}
-                    maxLength={12}
-                    className="h-14 rounded-xl"
-                  />
-                </TextField>
-              </View>
+              <TextInput
+                className="flex-1 h-14 px-4 rounded-xl bg-white border border-gray-200 text-base text-gray-900"
+                placeholder="555 123 456"
+                placeholderTextColor={colors.border}
+                keyboardType="phone-pad"
+                value={phone}
+                onChangeText={setPhone}
+                maxLength={12}
+              />
             </View>
 
             <Button
