@@ -2,12 +2,11 @@ import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
-  TextInput,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { colors } from "@/constants/theme";
+import { Input, Label, TextField } from "heroui-native";
 import { setLoggedIn } from "@/services/storage";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
@@ -66,22 +65,25 @@ export default function LoginScreen() {
 
             <View className="flex-row items-center gap-3 mb-8">
               {/* Country code */}
-              <View className="h-14 px-4 rounded-xl bg-white border-2 border-gray-200 items-center justify-center">
+              <View className="h-14 px-4 rounded-xl bg-white border border-gray-200 items-center justify-center">
                 <Text className="text-base text-gray-900 font-medium">
                   +995
                 </Text>
               </View>
 
               {/* Phone input */}
-              <TextInput
-                className="flex-1 h-14 px-4 rounded-xl bg-white border-2 border-gray-200 text-base text-gray-900 focus:border-primary"
-                placeholder="555 123 456"
-                placeholderTextColor={colors.border}
-                keyboardType="phone-pad"
-                value={phone}
-                onChangeText={setPhone}
-                maxLength={12}
-              />
+              <View className="flex-1">
+                <TextField>
+                  <Input
+                    placeholder="555 123 456"
+                    keyboardType="phone-pad"
+                    value={phone}
+                    onChangeText={setPhone}
+                    maxLength={12}
+                    className="h-14 rounded-xl"
+                  />
+                </TextField>
+              </View>
             </View>
 
             <Button

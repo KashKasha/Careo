@@ -1,6 +1,6 @@
 import React from "react";
 import { Tabs } from "expo-router";
-import { House, Bell } from "lucide-react-native";
+import { Baby, Bell, User } from "lucide-react-native";
 
 export default function TabLayout() {
   return (
@@ -15,9 +15,14 @@ export default function TabLayout() {
           borderTopColor: "#E5E7EB",
           elevation: 0,
           shadowOpacity: 0,
+          paddingBottom: 6,
+          paddingTop: 10,
+          height: 79,
         },
+        tabBarShowLabel: true,
+        tabBarLabelPosition: "below-icon",
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: "600",
         },
       }}
@@ -25,18 +30,27 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: "My Children",
           tabBarIcon: ({ color, size }) => (
-            <House size={size} color={color} />
+            <Baby size={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="notifications"
         options={{
-          title: "Notifications",
+          title: "Reminders",
           tabBarIcon: ({ color, size }) => (
             <Bell size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: "Profile",
+          tabBarIcon: ({ color, size }) => (
+            <User size={size} color={color} />
           ),
         }}
       />

@@ -189,7 +189,7 @@ export default function NotificationsScreen() {
       >
         {/* Title */}
         <View className="px-5 pt-4 pb-2">
-          <Text className="text-3xl font-bold text-gray-900">Reminders</Text>
+          <Text className="text-3xl font-bold text-gray-900 text-center">Reminders</Text>
         </View>
 
         {/* Schedule button */}

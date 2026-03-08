@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { View, Text } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, Text, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import {
@@ -21,14 +21,25 @@ const features = [
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     isLoggedIn().then((loggedIn) => {
       if (loggedIn) {
         router.replace("/(tabs)");
+      } else {
+        setHydrated(true);
       }
     });
   }, []);
+
+  if (!hydrated) {
+    return (
+      <View className="flex-1 bg-background items-center justify-center">
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-background">

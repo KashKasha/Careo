@@ -72,7 +72,7 @@ export default function HomeScreen() {
     <SafeAreaView edges={["top"]} className="flex-1 bg-background">
       {/* Header */}
       <View className="px-5 pt-4 pb-2">
-        <Text className="text-3xl font-bold text-gray-900">My Children</Text>
+        <Text className="text-3xl font-bold text-gray-900 text-center">My Children</Text>
       </View>
 
       {/* List */}

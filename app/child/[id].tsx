@@ -145,6 +145,7 @@ export default function ChildProfileScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0 }}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12 }}
       >
         {FILTERS.map((f) => {
