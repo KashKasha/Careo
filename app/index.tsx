@@ -11,16 +11,12 @@ import {
 } from "lucide-react-native";
 import { colors } from "@/constants/theme";
 import { isLoggedIn } from "@/services/storage";
+import { useI18n } from "@/services/i18n";
 import Button from "@/components/Button";
-
-const features = [
-  { icon: Upload, label: "Upload and organize medical records" },
-  { icon: Share2, label: "Share securely with doctors" },
-  { icon: Bell, label: "Never miss an appointment" },
-];
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -41,6 +37,12 @@ export default function WelcomeScreen() {
     );
   }
 
+  const features = [
+    { icon: Upload, label: t("welcome.feature1") },
+    { icon: Share2, label: t("welcome.feature2") },
+    { icon: Bell, label: t("welcome.feature3") },
+  ];
+
   return (
     <SafeAreaView className="flex-1 bg-background">
       <View className="flex-1 justify-center items-center px-8">
@@ -57,7 +59,7 @@ export default function WelcomeScreen() {
 
         {/* Tagline */}
         <Text className="text-base text-gray-500 text-center mb-10">
-          Your child's medical records in one place
+          {t("welcome.tagline")}
         </Text>
 
         {/* Feature bullets */}
@@ -75,7 +77,7 @@ export default function WelcomeScreen() {
 
       {/* Bottom CTA */}
       <View className="px-8 pb-6">
-        <Button title="Get Started" onPress={() => router.push("/login")} />
+        <Button title={t("welcome.getStarted")} onPress={() => router.push("/login")} />
       </View>
     </SafeAreaView>
   );

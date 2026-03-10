@@ -6,6 +6,8 @@ import { useEffect } from "react";
 import "react-native-reanimated";
 import "../global.css";
 import { PhoneFrame } from "@/components/PhoneFrame";
+import { seedDummyData } from "@/services/seed";
+import { I18nProvider } from "@/services/i18n";
 
 export { ErrorBoundary } from "expo-router";
 
@@ -27,7 +29,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (loaded) {
-      SplashScreen.hideAsync();
+      seedDummyData().then(() => SplashScreen.hideAsync());
     }
   }, [loaded]);
 
@@ -36,6 +38,7 @@ export default function RootLayout() {
   }
 
   return (
+    <I18nProvider>
     <PhoneFrame>
           <Stack>
             <Stack.Screen name="index" options={{ headerShown: false }} />
@@ -59,5 +62,6 @@ export default function RootLayout() {
           </Stack>
           <StatusBar style="dark" />
     </PhoneFrame>
+    </I18nProvider>
   );
 }

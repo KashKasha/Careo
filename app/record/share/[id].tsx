@@ -8,18 +8,12 @@ import Header from "@/components/Header";
 import Button from "@/components/Button";
 import { getRecord, getChildren } from "@/services/storage";
 import { colors } from "@/constants/theme";
+import { useI18n } from "@/services/i18n";
 import type { MedicalRecord, RecordType } from "@/types";
 
-const typeBadge: Record<RecordType, { label: string; bg: string; text: string }> = {
-  lab: { label: "Lab", bg: "bg-blue-100", text: "text-blue-700" },
-  visit: { label: "Visit", bg: "bg-green-100", text: "text-green-700" },
-  prescription: { label: "Prescription", bg: "bg-purple-100", text: "text-purple-700" },
-  other: { label: "Other", bg: "bg-gray-100", text: "text-gray-600" },
-};
-
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale = "en-US"): string {
   const d = new Date(iso);
-  return d.toLocaleDateString("en-US", {
+  return d.toLocaleDateString(locale, {
     month: "long",
     day: "numeric",
     year: "numeric",
@@ -28,10 +22,18 @@ function formatDate(iso: string): string {
 
 export default function ShareRecordScreen() {
   const router = useRouter();
+  const { t, locale } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [record, setRecord] = useState<MedicalRecord | null>(null);
   const [childName, setChildName] = useState("");
   const [sharing, setSharing] = useState(false);
+
+  const typeBadge: Record<RecordType, { label: string; bg: string; text: string }> = {
+    lab: { label: t("type.lab"), bg: "bg-blue-100", text: "text-blue-700" },
+    visit: { label: t("type.visit"), bg: "bg-green-100", text: "text-green-700" },
+    prescription: { label: t("type.prescription"), bg: "bg-purple-100", text: "text-purple-700" },
+    other: { label: t("type.other"), bg: "bg-gray-100", text: "text-gray-600" },
+  };
 
   const loadData = useCallback(async () => {
     if (!id) return;
@@ -40,7 +42,7 @@ export default function ShareRecordScreen() {
       setRecord(rec);
       const kids = await getChildren();
       const child = kids.find((c) => c.id === rec.childId);
-      setChildName(child?.name ?? "Unknown");
+      setChildName(child?.name ?? "");
     }
   }, [id]);
 
@@ -54,13 +56,13 @@ export default function ShareRecordScreen() {
     if (!record) return;
     const available = await Sharing.isAvailableAsync();
     if (!available) {
-      Alert.alert("Sharing Unavailable", "Sharing is not available on this device.");
+      Alert.alert(t("share.unavailableTitle"), t("share.unavailableMsg"));
       return;
     }
 
     setSharing(true);
     try {
-      const dateStr = formatDate(record.date);
+      const dateStr = formatDate(record.date, locale);
       await Sharing.shareAsync(record.fileUri, {
         dialogTitle: `Careo: ${childName} - ${record.title} (${dateStr})`,
       });
@@ -74,7 +76,7 @@ export default function ShareRecordScreen() {
   if (!record) {
     return (
       <View className="flex-1 bg-background">
-        <Header title="Share Record" onBack={() => router.back()} />
+        <Header title={t("record.shareTitle")} onBack={() => router.back()} />
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
@@ -87,7 +89,7 @@ export default function ShareRecordScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Header title="Share Record" onBack={() => router.back()} />
+      <Header title={t("record.shareTitle")} onBack={() => router.back()} />
 
       <View className="flex-1 items-center justify-center px-6">
         {/* Preview card */}
@@ -102,7 +104,7 @@ export default function ShareRecordScreen() {
 
           {/* Date */}
           <Text className="text-sm text-gray-500 mb-4">
-            {formatDate(record.date)}
+            {formatDate(record.date, locale)}
           </Text>
 
           {/* Type badge */}
@@ -127,7 +129,7 @@ export default function ShareRecordScreen() {
                 <FileText size={28} color={colors.primary} />
               </View>
               <Text className="text-sm font-medium text-gray-700">
-                PDF Document
+                {t("record.pdfDocument")}
               </Text>
             </View>
           )}
@@ -136,7 +138,7 @@ export default function ShareRecordScreen() {
         {/* Share button */}
         <View className="w-full mt-8">
           <Button
-            title="Share"
+            title={t("record.share")}
             onPress={handleShare}
             loading={sharing}
           />

@@ -15,11 +15,14 @@ import { useRouter } from "expo-router";
 import { X, Camera } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import Button from "@/components/Button";
+import DateInput from "@/components/DateInput";
 import { addChild } from "@/services/storage";
+import { useI18n } from "@/services/i18n";
 import { colors } from "@/constants/theme";
 
 export default function AddChildScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const [name, setName] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
@@ -40,7 +43,7 @@ export default function AddChildScreen() {
   const handleSave = async () => {
     const trimmed = name.trim();
     if (!trimmed) {
-      Alert.alert("Name required", "Please enter your child's name.");
+      Alert.alert(t("addChild.nameRequired"), t("addChild.nameRequiredMsg"));
       return;
     }
 
@@ -57,7 +60,7 @@ export default function AddChildScreen() {
       });
       router.back();
     } catch {
-      Alert.alert("Error", "Failed to save. Please try again.");
+      Alert.alert(t("alert.error"), t("addChild.saveError"));
     } finally {
       setSaving(false);
     }
@@ -72,7 +75,7 @@ export default function AddChildScreen() {
         {/* Header */}
         <View className="flex-row items-center justify-between h-14 px-4">
           <View className="w-10" />
-          <Text className="text-xl font-bold text-gray-900">Add Child</Text>
+          <Text className="text-xl font-bold text-gray-900">{t("addChild.title")}</Text>
           <Pressable
             onPress={() => router.back()}
             className="w-10 h-10 items-center justify-center rounded-full active:opacity-60"
@@ -103,17 +106,17 @@ export default function AddChildScreen() {
                 <Camera size={32} color={colors.primary} />
               )}
             </Pressable>
-            <Text className="text-sm text-gray-500 mt-2">Add photo</Text>
+            <Text className="text-sm text-gray-500 mt-2">{t("addChild.addPhoto")}</Text>
           </View>
 
           {/* Name input */}
           <Text className="text-sm font-semibold text-gray-700 mb-2">
-            Name *
+            {t("addChild.name")}
           </Text>
           <TextInput
             value={name}
             onChangeText={setName}
-            placeholder="Enter child's name"
+            placeholder={t("addChild.namePlaceholder")}
             placeholderTextColor="#9CA3AF"
             autoFocus
             className="bg-white h-14 px-4 rounded-2xl text-base text-gray-900 border border-gray-200 mb-6"
@@ -121,20 +124,15 @@ export default function AddChildScreen() {
 
           {/* Birth date input */}
           <Text className="text-sm font-semibold text-gray-700 mb-2">
-            Birth Date
+            {t("addChild.birthDate")}
           </Text>
-          <TextInput
-            value={birthDate}
-            onChangeText={setBirthDate}
-            placeholder="YYYY-MM-DD"
-            placeholderTextColor="#9CA3AF"
-            keyboardType="numbers-and-punctuation"
-            className="bg-white h-14 px-4 rounded-2xl text-base text-gray-900 border border-gray-200 mb-10"
-          />
+          <View className="mb-10">
+            <DateInput value={birthDate} onChange={setBirthDate} mode="date" />
+          </View>
 
           {/* Save button */}
           <Button
-            title="Add Child"
+            title={t("addChild.title")}
             onPress={handleSave}
             loading={saving}
             disabled={saving}

@@ -10,3 +10,12 @@
     background-color: #1a1a2e;
   }
 }
+
+/* Hide all scrollbars */
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}

@@ -17,16 +17,11 @@ import * as DocumentPicker from "expo-document-picker";
 import { Paths, Directory, File as FSFile } from "expo-file-system";
 import Header from "@/components/Header";
 import Button from "@/components/Button";
+import DateInput from "@/components/DateInput";
 import { getRecord, updateRecord, deleteRecord } from "@/services/storage";
 import { colors } from "@/constants/theme";
+import { useI18n } from "@/services/i18n";
 import type { MedicalRecord, RecordType } from "@/types";
-
-const RECORD_TYPES: { key: RecordType; label: string }[] = [
-  { key: "lab", label: "Lab" },
-  { key: "visit", label: "Visit" },
-  { key: "prescription", label: "Rx" },
-  { key: "other", label: "Other" },
-];
 
 interface PickedFile {
   uri: string;
@@ -36,6 +31,7 @@ interface PickedFile {
 
 export default function EditRecordScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [record, setRecord] = useState<MedicalRecord | null>(null);
   const [title, setTitle] = useState("");
@@ -44,6 +40,13 @@ export default function EditRecordScreen() {
   const [notes, setNotes] = useState("");
   const [newFile, setNewFile] = useState<PickedFile | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const RECORD_TYPES: { key: RecordType; label: string }[] = [
+    { key: "lab", label: t("type.lab") },
+    { key: "visit", label: t("type.visit") },
+    { key: "prescription", label: t("type.rx") },
+    { key: "other", label: t("type.other") },
+  ];
 
   useEffect(() => {
     (async () => {
@@ -60,13 +63,13 @@ export default function EditRecordScreen() {
   }, [id]);
 
   const pickFile = () => {
-    Alert.alert("Replace File", "Choose a source", [
+    Alert.alert(t("file.replaceFile"), t("file.chooseSource"), [
       {
-        text: "Take Photo",
+        text: t("file.takePhoto"),
         onPress: async () => {
           const perm = await ImagePicker.requestCameraPermissionsAsync();
           if (!perm.granted) {
-            Alert.alert("Permission required", "Camera access is needed.");
+            Alert.alert(t("file.permRequired"), t("file.permMsg"));
             return;
           }
           const result = await ImagePicker.launchCameraAsync({
@@ -83,7 +86,7 @@ export default function EditRecordScreen() {
         },
       },
       {
-        text: "Choose from Gallery",
+        text: t("file.chooseGallery"),
         onPress: async () => {
           const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],
@@ -100,7 +103,7 @@ export default function EditRecordScreen() {
         },
       },
       {
-        text: "Choose Document",
+        text: t("file.chooseDocument"),
         onPress: async () => {
           const result = await DocumentPicker.getDocumentAsync({
             type: ["application/pdf", "image/*"],
@@ -116,7 +119,7 @@ export default function EditRecordScreen() {
           }
         },
       },
-      { text: "Cancel", style: "cancel" },
+      { text: t("alert.cancel"), style: "cancel" },
     ]);
   };
 
@@ -124,7 +127,7 @@ export default function EditRecordScreen() {
     if (!record) return;
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
-      Alert.alert("Title required", "Please enter a title for this record.");
+      Alert.alert(t("record.titleRequired"), t("record.titleRequiredMsg"));
       return;
     }
 
@@ -159,7 +162,7 @@ export default function EditRecordScreen() {
 
       router.back();
     } catch {
-      Alert.alert("Error", "Failed to save changes. Please try again.");
+      Alert.alert(t("alert.error"), t("record.editSaveError"));
     } finally {
       setSaving(false);
     }
@@ -168,16 +171,15 @@ export default function EditRecordScreen() {
   const handleDelete = () => {
     if (!record) return;
     Alert.alert(
-      "Delete Record",
-      `Are you sure you want to delete "${record.title}"?`,
+      t("record.deleteRecord"),
+      t("record.deleteMsg", { title: record.title }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("alert.cancel"), style: "cancel" },
         {
-          text: "Delete",
+          text: t("alert.delete"),
           style: "destructive",
           onPress: async () => {
             await deleteRecord(record.id);
-            // Go back past view screen
             router.back();
             router.back();
           },
@@ -186,7 +188,6 @@ export default function EditRecordScreen() {
     );
   };
 
-  // Determine current file display
   const displayUri = newFile?.uri ?? record?.fileUri;
   const displayMime = newFile?.mimeType ?? record?.mimeType;
   const isImage = displayMime?.startsWith("image/");
@@ -194,14 +195,14 @@ export default function EditRecordScreen() {
   if (!record) {
     return (
       <View className="flex-1 bg-background">
-        <Header title="Edit Record" onBack={() => router.back()} />
+        <Header title={t("record.editTitle")} onBack={() => router.back()} />
       </View>
     );
   }
 
   return (
     <View className="flex-1 bg-background">
-      <Header title="Edit Record" onBack={() => router.back()} />
+      <Header title={t("record.editTitle")} onBack={() => router.back()} />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -214,27 +215,27 @@ export default function EditRecordScreen() {
         >
           {/* Title */}
           <Text className="text-sm font-semibold text-gray-700 mb-2 mt-4">
-            Title *
+            {t("record.title")}
           </Text>
           <TextInput
             value={title}
             onChangeText={setTitle}
-            placeholder="Record title"
+            placeholder={t("record.titlePlaceholder")}
             placeholderTextColor="#9CA3AF"
             className="bg-white h-14 px-4 rounded-2xl text-base text-gray-900 border border-gray-200 mb-6"
           />
 
           {/* Type selector */}
           <Text className="text-sm font-semibold text-gray-700 mb-2">
-            Type
+            {t("record.type")}
           </Text>
           <View className="flex-row mb-6">
-            {RECORD_TYPES.map((t) => {
-              const active = type === t.key;
+            {RECORD_TYPES.map((rt) => {
+              const active = type === rt.key;
               return (
                 <Pressable
-                  key={t.key}
-                  onPress={() => setType(t.key)}
+                  key={rt.key}
+                  onPress={() => setType(rt.key)}
                   className={`px-4 py-2.5 rounded-full mr-2 ${
                     active ? "bg-primary" : "bg-gray-100"
                   }`}
@@ -244,7 +245,7 @@ export default function EditRecordScreen() {
                       active ? "text-white" : "text-gray-600"
                     }`}
                   >
-                    {t.label}
+                    {rt.label}
                   </Text>
                 </Pressable>
               );
@@ -253,20 +254,15 @@ export default function EditRecordScreen() {
 
           {/* Date */}
           <Text className="text-sm font-semibold text-gray-700 mb-2">
-            Date
+            {t("record.date")}
           </Text>
-          <TextInput
-            value={date}
-            onChangeText={setDate}
-            placeholder="YYYY-MM-DD"
-            placeholderTextColor="#9CA3AF"
-            keyboardType="numbers-and-punctuation"
-            className="bg-white h-14 px-4 rounded-2xl text-base text-gray-900 border border-gray-200 mb-6"
-          />
+          <View className="mb-6">
+            <DateInput value={date} onChange={setDate} mode="date" />
+          </View>
 
           {/* File preview */}
           <Text className="text-sm font-semibold text-gray-700 mb-2">
-            File
+            {t("record.fileLabel")}
           </Text>
           <View className="border border-gray-200 rounded-2xl p-4 items-center mb-3">
             {displayUri && isImage ? (
@@ -286,18 +282,18 @@ export default function EditRecordScreen() {
             className="bg-primary-light rounded-full py-3 items-center mb-6 active:opacity-80"
           >
             <Text className="text-sm font-semibold text-primary">
-              Replace File
+              {t("record.replaceFile")}
             </Text>
           </Pressable>
 
           {/* Notes */}
           <Text className="text-sm font-semibold text-gray-700 mb-2">
-            Notes
+            {t("record.notes")}
           </Text>
           <TextInput
             value={notes}
             onChangeText={setNotes}
-            placeholder="Optional notes..."
+            placeholder={t("record.notesPlaceholder")}
             placeholderTextColor="#9CA3AF"
             multiline
             numberOfLines={4}
@@ -307,7 +303,7 @@ export default function EditRecordScreen() {
 
           {/* Save button */}
           <Button
-            title="Save Changes"
+            title={t("record.saveChanges")}
             onPress={handleSave}
             loading={saving}
             disabled={saving}
@@ -316,7 +312,7 @@ export default function EditRecordScreen() {
           {/* Delete button */}
           <View className="mt-4">
             <Button
-              title="Delete Record"
+              title={t("record.deleteRecord")}
               onPress={handleDelete}
               variant="danger"
             />

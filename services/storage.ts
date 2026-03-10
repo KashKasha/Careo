@@ -90,6 +90,13 @@ export async function addNotification(
   list.push(n);
   await setList(KEYS.notifications, list);
 }
+export async function updateNotification(updated: ScheduledNotification): Promise<void> {
+  const list = await getNotifications();
+  const idx = list.findIndex((n) => n.id === updated.id);
+  if (idx >= 0) list[idx] = updated;
+  await setList(KEYS.notifications, list);
+}
+
 export async function deleteNotification(id: string): Promise<void> {
   const list = await getNotifications();
   await setList(

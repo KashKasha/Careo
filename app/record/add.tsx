@@ -17,16 +17,11 @@ import * as DocumentPicker from "expo-document-picker";
 import { Paths, Directory, File as FSFile } from "expo-file-system";
 import Header from "@/components/Header";
 import Button from "@/components/Button";
+import DateInput from "@/components/DateInput";
 import { addRecord } from "@/services/storage";
 import { colors } from "@/constants/theme";
+import { useI18n } from "@/services/i18n";
 import type { RecordType } from "@/types";
-
-const RECORD_TYPES: { key: RecordType; label: string }[] = [
-  { key: "lab", label: "Lab" },
-  { key: "visit", label: "Visit" },
-  { key: "prescription", label: "Rx" },
-  { key: "other", label: "Other" },
-];
 
 interface PickedFile {
   uri: string;
@@ -36,6 +31,7 @@ interface PickedFile {
 
 export default function AddRecordScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const { childId } = useLocalSearchParams<{ childId: string }>();
   const [title, setTitle] = useState("");
   const [type, setType] = useState<RecordType>("lab");
@@ -44,14 +40,21 @@ export default function AddRecordScreen() {
   const [file, setFile] = useState<PickedFile | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const RECORD_TYPES: { key: RecordType; label: string }[] = [
+    { key: "lab", label: t("type.lab") },
+    { key: "visit", label: t("type.visit") },
+    { key: "prescription", label: t("type.rx") },
+    { key: "other", label: t("type.other") },
+  ];
+
   const pickFile = () => {
-    Alert.alert("Add File", "Choose a source", [
+    Alert.alert(t("file.addFile"), t("file.chooseSource"), [
       {
-        text: "Take Photo",
+        text: t("file.takePhoto"),
         onPress: async () => {
           const perm = await ImagePicker.requestCameraPermissionsAsync();
           if (!perm.granted) {
-            Alert.alert("Permission required", "Camera access is needed.");
+            Alert.alert(t("file.permRequired"), t("file.permMsg"));
             return;
           }
           const result = await ImagePicker.launchCameraAsync({
@@ -68,7 +71,7 @@ export default function AddRecordScreen() {
         },
       },
       {
-        text: "Choose from Gallery",
+        text: t("file.chooseGallery"),
         onPress: async () => {
           const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],
@@ -85,7 +88,7 @@ export default function AddRecordScreen() {
         },
       },
       {
-        text: "Choose Document",
+        text: t("file.chooseDocument"),
         onPress: async () => {
           const result = await DocumentPicker.getDocumentAsync({
             type: ["application/pdf", "image/*"],
@@ -101,28 +104,27 @@ export default function AddRecordScreen() {
           }
         },
       },
-      { text: "Cancel", style: "cancel" },
+      { text: t("alert.cancel"), style: "cancel" },
     ]);
   };
 
   const handleSave = async () => {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
-      Alert.alert("Title required", "Please enter a title for this record.");
+      Alert.alert(t("record.titleRequired"), t("record.titleRequiredMsg"));
       return;
     }
     if (!file) {
-      Alert.alert("File required", "Please attach a file to this record.");
+      Alert.alert(t("record.fileRequired"), t("record.fileRequiredMsg"));
       return;
     }
     if (!childId) {
-      Alert.alert("Error", "No child selected.");
+      Alert.alert(t("alert.error"), t("record.noChild"));
       return;
     }
 
     setSaving(true);
     try {
-      // Copy file to app document directory
       const id =
         Date.now().toString(36) + Math.random().toString(36).slice(2);
       const ext = file.name.split(".").pop() ?? "dat";
@@ -151,7 +153,7 @@ export default function AddRecordScreen() {
 
       router.back();
     } catch {
-      Alert.alert("Error", "Failed to save record. Please try again.");
+      Alert.alert(t("alert.error"), t("record.saveError"));
     } finally {
       setSaving(false);
     }
@@ -161,7 +163,7 @@ export default function AddRecordScreen() {
 
   return (
     <View className="flex-1 bg-background">
-      <Header title="Add Record" onBack={() => router.back()} />
+      <Header title={t("record.addTitle")} onBack={() => router.back()} />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -174,27 +176,27 @@ export default function AddRecordScreen() {
         >
           {/* Title */}
           <Text className="text-sm font-semibold text-gray-700 mb-2 mt-4">
-            Title *
+            {t("record.title")}
           </Text>
           <TextInput
             value={title}
             onChangeText={setTitle}
-            placeholder="Record title"
+            placeholder={t("record.titlePlaceholder")}
             placeholderTextColor="#9CA3AF"
             className="bg-white h-14 px-4 rounded-2xl text-base text-gray-900 border border-gray-200 mb-6"
           />
 
           {/* Type selector */}
           <Text className="text-sm font-semibold text-gray-700 mb-2">
-            Type
+            {t("record.type")}
           </Text>
           <View className="flex-row mb-6">
-            {RECORD_TYPES.map((t) => {
-              const active = type === t.key;
+            {RECORD_TYPES.map((rt) => {
+              const active = type === rt.key;
               return (
                 <Pressable
-                  key={t.key}
-                  onPress={() => setType(t.key)}
+                  key={rt.key}
+                  onPress={() => setType(rt.key)}
                   className={`px-4 py-2.5 rounded-full mr-2 ${
                     active ? "bg-primary" : "bg-gray-100"
                   }`}
@@ -204,7 +206,7 @@ export default function AddRecordScreen() {
                       active ? "text-white" : "text-gray-600"
                     }`}
                   >
-                    {t.label}
+                    {rt.label}
                   </Text>
                 </Pressable>
               );
@@ -213,20 +215,15 @@ export default function AddRecordScreen() {
 
           {/* Date */}
           <Text className="text-sm font-semibold text-gray-700 mb-2">
-            Date
+            {t("record.date")}
           </Text>
-          <TextInput
-            value={date}
-            onChangeText={setDate}
-            placeholder="YYYY-MM-DD"
-            placeholderTextColor="#9CA3AF"
-            keyboardType="numbers-and-punctuation"
-            className="bg-white h-14 px-4 rounded-2xl text-base text-gray-900 border border-gray-200 mb-6"
-          />
+          <View className="mb-6">
+            <DateInput value={date} onChange={setDate} mode="date" />
+          </View>
 
           {/* File picker */}
           <Text className="text-sm font-semibold text-gray-700 mb-2">
-            File *
+            {t("record.file")}
           </Text>
           <Pressable
             onPress={pickFile}
@@ -249,14 +246,14 @@ export default function AddRecordScreen() {
                   {file.name}
                 </Text>
                 <Text className="text-xs text-primary mt-1">
-                  Tap to replace
+                  {t("record.tapToReplace")}
                 </Text>
               </View>
             ) : (
               <View className="items-center">
                 <Upload size={28} color={colors.textSecondary} />
                 <Text className="text-sm text-gray-500 mt-2">
-                  Tap to attach a file
+                  {t("record.tapToAttach")}
                 </Text>
               </View>
             )}
@@ -264,12 +261,12 @@ export default function AddRecordScreen() {
 
           {/* Notes */}
           <Text className="text-sm font-semibold text-gray-700 mb-2">
-            Notes
+            {t("record.notes")}
           </Text>
           <TextInput
             value={notes}
             onChangeText={setNotes}
-            placeholder="Optional notes..."
+            placeholder={t("record.notesPlaceholder")}
             placeholderTextColor="#9CA3AF"
             multiline
             numberOfLines={4}
@@ -279,7 +276,7 @@ export default function AddRecordScreen() {
 
           {/* Save button */}
           <Button
-            title="Save Record"
+            title={t("record.saveRecord")}
             onPress={handleSave}
             loading={saving}
             disabled={saving}

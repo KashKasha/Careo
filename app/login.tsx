@@ -9,6 +9,7 @@ import { useRouter } from "expo-router";
 import { TextInput } from "react-native";
 import { colors } from "@/constants/theme";
 import { setLoggedIn } from "@/services/storage";
+import { useI18n } from "@/services/i18n";
 import Button from "@/components/Button";
 import Header from "@/components/Header";
 import OTPInput from "@/components/OTPInput";
@@ -17,6 +18,7 @@ type Phase = "phone" | "otp";
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { t } = useI18n();
   const [phase, setPhase] = useState<Phase>("phone");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -52,16 +54,16 @@ export default function LoginScreen() {
       className="flex-1 bg-background"
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <Header title="Log In" onBack={handleBack} />
+      <Header title={t("login.title")} onBack={handleBack} />
 
       <View className="flex-1 justify-center px-8">
         {phase === "phone" ? (
           <>
             <Text className="text-lg font-semibold text-gray-900 text-center mb-2">
-              Enter your phone number
+              {t("login.enterPhone")}
             </Text>
             <Text className="text-sm text-gray-500 text-center mb-8">
-              We'll send you a verification code
+              {t("login.sendCodeMsg")}
             </Text>
 
             <View className="flex-row items-center gap-3 mb-8">
@@ -85,7 +87,7 @@ export default function LoginScreen() {
             </View>
 
             <Button
-              title="Send Code"
+              title={t("login.sendCode")}
               onPress={handleSendCode}
               loading={loading}
               disabled={phone.length < 6}
@@ -94,10 +96,10 @@ export default function LoginScreen() {
         ) : (
           <>
             <Text className="text-lg font-semibold text-gray-900 text-center mb-2">
-              Enter verification code
+              {t("login.enterOtp")}
             </Text>
             <Text className="text-sm text-gray-500 text-center mb-8">
-              Sent to +995 {phone}
+              {t("login.sentTo", { phone })}
             </Text>
 
             <View className="mb-8">
@@ -105,7 +107,7 @@ export default function LoginScreen() {
             </View>
 
             <Button
-              title="Verify"
+              title={t("login.verify")}
               onPress={handleVerify}
               loading={loading}
               disabled={otp.length !== 6}
