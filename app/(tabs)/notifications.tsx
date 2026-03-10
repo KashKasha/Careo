@@ -335,7 +335,7 @@ export default function NotificationsScreen() {
           ListHeaderComponent={
             <View>
               {/* Header */}
-              <View className="pb-1 px-1" style={{ paddingTop: 60 }}>
+              <View className="pt-4 pb-1 px-1">
                 <View className="flex-row items-center justify-between">
                   <View>
                     <Text className="text-sm text-gray-400 font-medium">{t("reminders.upcoming")}</Text>

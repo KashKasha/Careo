@@ -28,6 +28,7 @@ import {
 } from "@/services/storage";
 import { colors } from "@/constants/theme";
 import { useI18n } from "@/services/i18n";
+import { useStatusBarStyle } from "@/components/PhoneFrame";
 import type { Child, MedicalRecord, RecordType } from "@/types";
 
 type FilterType = "all" | RecordType;
@@ -52,6 +53,7 @@ const avatarColors = [
 export default function ChildProfileScreen() {
   const router = useRouter();
   const { t, locale } = useI18n();
+  useStatusBarStyle("light");
   const { id } = useLocalSearchParams<{ id: string }>();
   const [child, setChild] = useState<Child | null>(null);
   const [records, setRecords] = useState<MedicalRecord[]>([]);

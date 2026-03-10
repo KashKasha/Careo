@@ -6,13 +6,13 @@ type StatusBarStyle = "light" | "dark";
 const StatusBarStyleContext = createContext<{
   style: StatusBarStyle;
   setStyle: (s: StatusBarStyle) => void;
-}>({ style: "light", setStyle: () => {} });
+}>({ style: "dark", setStyle: () => {} });
 
 export function useStatusBarStyle(style: StatusBarStyle) {
   const { setStyle } = useContext(StatusBarStyleContext);
   useEffect(() => {
     setStyle(style);
-    return () => setStyle("light");
+    return () => setStyle("dark");
   }, [style, setStyle]);
 }
 
@@ -207,7 +207,7 @@ function HomeIndicator() {
 }
 
 export function PhoneFrame({ children }: { children: React.ReactNode }) {
-  const [sbStyle, setSbStyle] = useState<StatusBarStyle>("light");
+  const [sbStyle, setSbStyle] = useState<StatusBarStyle>("dark");
 
   if (Platform.OS !== "web") {
     return (
@@ -244,7 +244,7 @@ export function PhoneFrame({ children }: { children: React.ReactNode }) {
         >
           <DynamicIsland />
           <StatusBar />
-          <View style={{ flex: 1 }}>{children}</View>
+          <View style={{ flex: 1, paddingTop: SB_H }}>{children}</View>
           <HomeIndicator />
         </View>
       </View>

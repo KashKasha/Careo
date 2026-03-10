@@ -45,6 +45,7 @@ import {
 import { cancelNotification } from "@/services/notifications";
 import { colors } from "@/constants/theme";
 import { useI18n } from "@/services/i18n";
+import { useStatusBarStyle } from "@/components/PhoneFrame";
 import type { Child, MedicalRecord, ScheduledNotification } from "@/types";
 
 interface ChildWithCount extends Child {
@@ -66,6 +67,7 @@ interface Summary {
 export default function HomeScreen() {
   const router = useRouter();
   const { t, locale } = useI18n();
+  useStatusBarStyle("light");
   const [children, setChildren] = useState<ChildWithCount[]>([]);
   const [summary, setSummary] = useState<Summary>({
     totalRecords: 0,
@@ -289,7 +291,7 @@ export default function HomeScreen() {
           shadowRadius: 20,
           elevation: 6,
         }}>
-          <View style={{ backgroundColor: colors.primary, paddingTop: 60, paddingBottom: 20, paddingHorizontal: 24 }}>
+          <View style={{ backgroundColor: colors.primary, paddingTop: 16, paddingBottom: 20, paddingHorizontal: 24 }}>
             {/* Top row: greeting + notification bell */}
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
@@ -394,7 +396,7 @@ export default function HomeScreen() {
             shadowRadius: 20,
             elevation: 6,
           }}>
-            <View style={{ backgroundColor: colors.primary, paddingTop: 60, paddingBottom: 20, paddingHorizontal: 24 }}>
+            <View style={{ backgroundColor: colors.primary, paddingTop: 16, paddingBottom: 20, paddingHorizontal: 24 }}>
               <View className="flex-row items-center">
                 <View
                   className="items-center justify-center mr-3.5"

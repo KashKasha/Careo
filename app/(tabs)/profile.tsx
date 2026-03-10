@@ -20,6 +20,7 @@ import {
 import { colors } from "@/constants/theme";
 import { setLoggedIn, getChildren, getRecords, getNotifications } from "@/services/storage";
 import { useI18n, languages } from "@/services/i18n";
+import { useStatusBarStyle } from "@/components/PhoneFrame";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 interface Stats {
@@ -31,6 +32,7 @@ interface Stats {
 export default function ProfileScreen() {
   const router = useRouter();
   const { lang, setLang, t } = useI18n();
+  useStatusBarStyle("light");
   const [stats, setStats] = useState<Stats>({ children: 0, records: 0, reminders: 0 });
   const [showLangPicker, setShowLangPicker] = useState(false);
   const currentLang = languages.find((l) => l.code === lang) ?? languages[0];
@@ -91,7 +93,7 @@ export default function ProfileScreen() {
           elevation: 6,
         }}>
           {/* Gradient-like header */}
-          <View style={{ backgroundColor: colors.primary, paddingTop: 60, paddingBottom: 20, paddingHorizontal: 24 }}>
+          <View style={{ backgroundColor: colors.primary, paddingTop: 16, paddingBottom: 20, paddingHorizontal: 24 }}>
             <View className="items-center">
               <View className="items-center justify-center" style={{
                 width: 72,
