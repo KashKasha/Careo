@@ -93,7 +93,7 @@ export default function ProfileScreen() {
           elevation: 6,
         }}>
           {/* Gradient-like header */}
-          <View style={{ backgroundColor: colors.primary, paddingTop: 16, paddingBottom: 20, paddingHorizontal: 24 }}>
+          <View style={{ backgroundColor: colors.primary, paddingTop: 60, paddingBottom: 20, paddingHorizontal: 24 }}>
             <View className="items-center">
               <View className="items-center justify-center" style={{
                 width: 72,

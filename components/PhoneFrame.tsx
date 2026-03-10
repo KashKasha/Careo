@@ -111,8 +111,7 @@ function WifiIcon({ color }: { color: string }) {
 
 function StatusBar() {
   const time = useCurrentTime();
-  const { style } = useContext(StatusBarStyleContext);
-  const color = style === "light" ? "#fff" : "#000";
+  const color = "#000";
   return (
     <View
       style={{
@@ -244,7 +243,7 @@ export function PhoneFrame({ children }: { children: React.ReactNode }) {
         >
           <DynamicIsland />
           <StatusBar />
-          <View style={{ flex: 1, paddingTop: SB_H }}>{children}</View>
+          <View style={{ flex: 1 }}>{children}</View>
           <HomeIndicator />
         </View>
       </View>

@@ -291,7 +291,7 @@ export default function HomeScreen() {
           shadowRadius: 20,
           elevation: 6,
         }}>
-          <View style={{ backgroundColor: colors.primary, paddingTop: 16, paddingBottom: 20, paddingHorizontal: 24 }}>
+          <View style={{ backgroundColor: colors.primary, paddingTop: 60, paddingBottom: 20, paddingHorizontal: 24 }}>
             {/* Top row: greeting + notification bell */}
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center">
@@ -396,7 +396,7 @@ export default function HomeScreen() {
             shadowRadius: 20,
             elevation: 6,
           }}>
-            <View style={{ backgroundColor: colors.primary, paddingTop: 16, paddingBottom: 20, paddingHorizontal: 24 }}>
+            <View style={{ backgroundColor: colors.primary, paddingTop: 60, paddingBottom: 20, paddingHorizontal: 24 }}>
               <View className="flex-row items-center">
                 <View
                   className="items-center justify-center mr-3.5"
