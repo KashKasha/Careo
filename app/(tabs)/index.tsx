@@ -333,28 +333,36 @@ export default function HomeScreen() {
               </Pressable>
             </View>
 
-            {/* Quick actions */}
-            <View className="flex-row mt-5 gap-3">
-              {quickActions.map((action, idx) => {
-                const Icon = action.icon;
-                return (
-                  <Pressable
-                    key={idx}
-                    onPress={action.onPress}
-                    className="flex-1 rounded-2xl py-3 items-center active:opacity-70"
-                    style={{ backgroundColor: "rgba(255,255,255,0.12)" }}
-                  >
-                    <Icon size={18} color="#FFFFFF" />
-                    <Text className="text-[10px] font-semibold text-white mt-1.5" style={{ opacity: 0.8 }} numberOfLines={1}>{action.label}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
           </View>
         </View>
 
         {/* Promo slider */}
         <PromoSlider />
+
+        {/* Quick actions */}
+        <View className="flex-row mt-4 gap-3 px-1">
+          {quickActions.map((action, idx) => {
+            const Icon = action.icon;
+            return (
+              <Pressable
+                key={idx}
+                onPress={action.onPress}
+                className="flex-1 flex-row items-center justify-center rounded-2xl py-3.5 active:scale-[0.98]"
+                style={{
+                  backgroundColor: colors.primary,
+                  shadowColor: colors.primary,
+                  shadowOffset: { width: 0, height: 3 },
+                  shadowOpacity: 0.25,
+                  shadowRadius: 8,
+                  elevation: 4,
+                }}
+              >
+                <Icon size={16} color="#FFFFFF" />
+                <Text className="text-xs font-semibold text-white ml-2" numberOfLines={1}>{action.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
         {/* My Children section header */}
         <View className="flex-row items-center justify-between mt-5 mb-3 px-1">

@@ -11,16 +11,24 @@ import {
   Image,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { FileText } from "lucide-react-native";
+import {
+  FileText,
+  ChevronLeft,
+  Pencil,
+  Stethoscope,
+  Pill,
+  File,
+  Upload,
+} from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
 import { Paths, Directory, File as FSFile } from "expo-file-system";
-import Header from "@/components/Header";
 import Button from "@/components/Button";
 import DateInput from "@/components/DateInput";
 import { getRecord, updateRecord, deleteRecord } from "@/services/storage";
 import { colors } from "@/constants/theme";
 import { useI18n } from "@/services/i18n";
+import { useStatusBarStyle } from "@/components/PhoneFrame";
 import type { MedicalRecord, RecordType } from "@/types";
 
 interface PickedFile {
@@ -29,9 +37,24 @@ interface PickedFile {
   name: string;
 }
 
+const typeIcons: Record<RecordType, typeof FileText> = {
+  lab: FileText,
+  visit: Stethoscope,
+  prescription: Pill,
+  other: File,
+};
+
+const typeColors: Record<RecordType, { bg: string; color: string }> = {
+  lab: { bg: "#DBEAFE", color: "#2563EB" },
+  visit: { bg: "#D1FAE5", color: "#059669" },
+  prescription: { bg: "#F3E8FF", color: "#9333EA" },
+  other: { bg: "#F3F4F6", color: "#6B7280" },
+};
+
 export default function EditRecordScreen() {
   const router = useRouter();
   const { t } = useI18n();
+  useStatusBarStyle("light");
   const { id } = useLocalSearchParams<{ id: string }>();
   const [record, setRecord] = useState<MedicalRecord | null>(null);
   const [title, setTitle] = useState("");
@@ -195,127 +218,198 @@ export default function EditRecordScreen() {
   if (!record) {
     return (
       <View className="flex-1 bg-background">
-        <Header title={t("record.editTitle")} onBack={() => router.back()} />
+        <View style={{ paddingTop: 60, paddingHorizontal: 24 }}>
+          <Pressable onPress={() => router.back()} className="w-10 h-10 items-center justify-center rounded-full">
+            <ChevronLeft size={24} color={colors.text} />
+          </Pressable>
+        </View>
       </View>
     );
   }
 
   return (
     <View className="flex-1 bg-background">
-      <Header title={t("record.editTitle")} onBack={() => router.back()} />
-
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
         <ScrollView
-          className="flex-1 px-5"
+          className="flex-1"
           contentContainerStyle={{ paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          {/* Title */}
-          <Text className="text-sm font-semibold text-gray-700 mb-2 mt-4">
-            {t("record.title")}
-          </Text>
-          <TextInput
-            value={title}
-            onChangeText={setTitle}
-            placeholder={t("record.titlePlaceholder")}
-            placeholderTextColor="#9CA3AF"
-            className="bg-white h-14 px-4 rounded-2xl text-base text-gray-900 border border-gray-200 mb-6"
-          />
+          {/* Blue hero header */}
+          <View className="overflow-hidden" style={{
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.1,
+            shadowRadius: 20,
+            elevation: 6,
+          }}>
+            <View style={{ backgroundColor: colors.primary, paddingTop: 60, paddingBottom: 28, paddingHorizontal: 24 }}>
+              {/* Back button */}
+              <Pressable
+                onPress={() => router.back()}
+                className="w-10 h-10 items-center justify-center rounded-full active:opacity-60 mb-4"
+                style={{ backgroundColor: "rgba(255,255,255,0.15)" }}
+              >
+                <ChevronLeft size={22} color="#FFFFFF" />
+              </Pressable>
 
-          {/* Type selector */}
-          <Text className="text-sm font-semibold text-gray-700 mb-2">
-            {t("record.type")}
-          </Text>
-          <View className="flex-row mb-6">
+              <View className="items-center">
+                <View
+                  className="w-14 h-14 rounded-2xl items-center justify-center mb-3"
+                  style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
+                >
+                  <Pencil size={24} color="rgba(255,255,255,0.9)" />
+                </View>
+                <Text className="text-xl font-bold text-white">
+                  {t("record.editTitle")}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Type selector pills */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ flexGrow: 0 }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4, gap: 8 }}
+          >
             {RECORD_TYPES.map((rt) => {
               const active = type === rt.key;
+              const Icon = typeIcons[rt.key];
+              const tc = typeColors[rt.key];
               return (
                 <Pressable
                   key={rt.key}
                   onPress={() => setType(rt.key)}
-                  className={`px-4 py-2.5 rounded-full mr-2 ${
-                    active ? "bg-primary" : "bg-gray-100"
+                  className={`flex-row items-center px-4 py-2.5 rounded-xl ${
+                    active ? "bg-primary" : "bg-white"
                   }`}
+                  style={!active ? {
+                    shadowColor: "#000",
+                    shadowOffset: { width: 0, height: 1 },
+                    shadowOpacity: 0.04,
+                    shadowRadius: 4,
+                    elevation: 1,
+                  } : undefined}
                 >
-                  <Text
-                    className={`text-sm font-medium ${
-                      active ? "text-white" : "text-gray-600"
-                    }`}
-                  >
+                  <Icon size={14} color={active ? "#fff" : tc.color} />
+                  <Text className={`text-sm font-medium ml-1.5 ${active ? "text-white" : "text-gray-600"}`}>
                     {rt.label}
                   </Text>
                 </Pressable>
               );
             })}
-          </View>
+          </ScrollView>
 
-          {/* Date */}
-          <Text className="text-sm font-semibold text-gray-700 mb-2">
-            {t("record.date")}
-          </Text>
-          <View className="mb-6">
-            <DateInput value={date} onChange={setDate} mode="date" />
-          </View>
-
-          {/* File preview */}
-          <Text className="text-sm font-semibold text-gray-700 mb-2">
-            {t("record.fileLabel")}
-          </Text>
-          <View className="border border-gray-200 rounded-2xl p-4 items-center mb-3">
-            {displayUri && isImage ? (
-              <Image
-                source={{ uri: displayUri }}
-                className="w-32 h-32 rounded-xl"
-                resizeMode="cover"
-              />
-            ) : (
-              <View className="w-16 h-16 rounded-full bg-primary-light items-center justify-center">
-                <FileText size={28} color={colors.primary} />
+          {/* Form card */}
+          <View className="mx-5 mt-4">
+            <View className="bg-white rounded-3xl p-6" style={{
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.06,
+              shadowRadius: 16,
+              elevation: 3,
+            }}>
+              {/* Title */}
+              <View className="mb-4">
+                <Text className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 ml-1">
+                  {t("record.title")}
+                </Text>
+                <TextInput
+                  value={title}
+                  onChangeText={setTitle}
+                  placeholder={t("record.titlePlaceholder")}
+                  placeholderTextColor="#C0C0C0"
+                  className="h-12 border border-gray-200 rounded-xl px-4 text-base text-gray-900 bg-gray-50"
+                />
               </View>
-            )}
-          </View>
-          <Pressable
-            onPress={pickFile}
-            className="bg-primary-light rounded-full py-3 items-center mb-6 active:opacity-80"
-          >
-            <Text className="text-sm font-semibold text-primary">
-              {t("record.replaceFile")}
-            </Text>
-          </Pressable>
 
-          {/* Notes */}
-          <Text className="text-sm font-semibold text-gray-700 mb-2">
-            {t("record.notes")}
-          </Text>
-          <TextInput
-            value={notes}
-            onChangeText={setNotes}
-            placeholder={t("record.notesPlaceholder")}
-            placeholderTextColor="#9CA3AF"
-            multiline
-            numberOfLines={4}
-            textAlignVertical="top"
-            className="bg-white min-h-[112px] px-4 py-3 rounded-2xl text-base text-gray-900 border border-gray-200 mb-8"
-          />
+              {/* Date */}
+              <View className="mb-4">
+                <Text className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 ml-1">
+                  {t("record.date")}
+                </Text>
+                <DateInput value={date} onChange={setDate} mode="date" />
+              </View>
 
-          {/* Save button */}
-          <Button
-            title={t("record.saveChanges")}
-            onPress={handleSave}
-            loading={saving}
-            disabled={saving}
-          />
+              {/* File preview */}
+              <View className="mb-4">
+                <Text className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 ml-1">
+                  {t("record.fileLabel")}
+                </Text>
+                <Pressable
+                  onPress={pickFile}
+                  className="rounded-2xl items-center justify-center active:opacity-80 overflow-hidden py-5 px-4"
+                  style={{
+                    borderWidth: 2,
+                    borderStyle: "dashed",
+                    borderColor: newFile ? colors.primary : "#E5E7EB",
+                    backgroundColor: newFile ? colors.primaryLight + "30" : "#F9FAFB",
+                  }}
+                >
+                  {displayUri && isImage ? (
+                    <View className="items-center">
+                      <Image
+                        source={{ uri: displayUri }}
+                        className="w-32 h-32 rounded-xl mb-2"
+                        resizeMode="cover"
+                      />
+                      <Text className="text-xs mt-1" style={{ color: colors.primary }}>
+                        {t("record.tapToReplace")}
+                      </Text>
+                    </View>
+                  ) : (
+                    <View className="items-center">
+                      <View className="w-14 h-14 rounded-2xl items-center justify-center mb-2" style={{ backgroundColor: colors.primaryLight }}>
+                        <FileText size={24} color={colors.primary} />
+                      </View>
+                      <Text className="text-xs mt-1" style={{ color: colors.primary }}>
+                        {t("record.tapToReplace")}
+                      </Text>
+                    </View>
+                  )}
+                </Pressable>
+              </View>
 
-          {/* Delete button */}
-          <View className="mt-4">
-            <Button
-              title={t("record.deleteRecord")}
-              onPress={handleDelete}
-              variant="danger"
-            />
+              {/* Notes */}
+              <View className="mb-6">
+                <Text className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 ml-1">
+                  {t("record.notes")}
+                </Text>
+                <TextInput
+                  value={notes}
+                  onChangeText={setNotes}
+                  placeholder={t("record.notesPlaceholder")}
+                  placeholderTextColor="#C0C0C0"
+                  multiline
+                  numberOfLines={4}
+                  textAlignVertical="top"
+                  className="min-h-[100px] border border-gray-200 rounded-xl px-4 py-3 text-base text-gray-900 bg-gray-50"
+                />
+              </View>
+
+              {/* Save button */}
+              <Button
+                title={t("record.saveChanges")}
+                onPress={handleSave}
+                loading={saving}
+                disabled={saving}
+              />
+
+              {/* Delete button */}
+              <View className="mt-3">
+                <Button
+                  title={t("record.deleteRecord")}
+                  onPress={handleDelete}
+                  variant="danger"
+                />
+              </View>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

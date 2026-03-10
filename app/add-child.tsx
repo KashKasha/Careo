@@ -10,19 +10,20 @@ import {
   ScrollView,
   Image,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { X, Camera } from "lucide-react-native";
+import { ChevronLeft, Camera, UserPlus, Baby } from "lucide-react-native";
 import * as ImagePicker from "expo-image-picker";
 import Button from "@/components/Button";
 import DateInput from "@/components/DateInput";
 import { addChild } from "@/services/storage";
 import { useI18n } from "@/services/i18n";
 import { colors } from "@/constants/theme";
+import { useStatusBarStyle } from "@/components/PhoneFrame";
 
 export default function AddChildScreen() {
   const router = useRouter();
   const { t } = useI18n();
+  useStatusBarStyle("light");
   const [name, setName] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
@@ -67,78 +68,112 @@ export default function AddChildScreen() {
   };
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-background" style={{ paddingTop: 60 }}>
+    <View className="flex-1 bg-background">
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
       >
-        {/* Header */}
-        <View className="flex-row items-center justify-between h-14 px-4">
-          <View className="w-10" />
-          <Text className="text-xl font-bold text-gray-900">{t("addChild.title")}</Text>
-          <Pressable
-            onPress={() => router.back()}
-            className="w-10 h-10 items-center justify-center rounded-full active:opacity-60"
-            hitSlop={8}
-          >
-            <X size={24} color={colors.text} />
-          </Pressable>
-        </View>
-
         <ScrollView
-          className="flex-1 px-5"
+          className="flex-1"
           contentContainerStyle={{ paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          {/* Avatar picker */}
-          <View className="items-center mt-6 mb-8">
-            <Pressable
-              onPress={pickAvatar}
-              className="w-24 h-24 rounded-full bg-primary-light items-center justify-center overflow-hidden active:opacity-80"
-            >
-              {avatarUri ? (
-                <Image
-                  source={{ uri: avatarUri }}
-                  className="w-24 h-24"
-                  resizeMode="cover"
+          {/* Blue hero header */}
+          <View className="overflow-hidden" style={{
+            shadowColor: "#000",
+            shadowOffset: { width: 0, height: 6 },
+            shadowOpacity: 0.1,
+            shadowRadius: 20,
+            elevation: 6,
+          }}>
+            <View style={{ backgroundColor: colors.primary, paddingTop: 60, paddingBottom: 32, paddingHorizontal: 24 }}>
+              {/* Back button */}
+              <Pressable
+                onPress={() => router.back()}
+                className="w-10 h-10 items-center justify-center rounded-full active:opacity-60 mb-4"
+                style={{ backgroundColor: "rgba(255,255,255,0.15)" }}
+              >
+                <ChevronLeft size={22} color="#FFFFFF" />
+              </Pressable>
+
+              {/* Avatar picker */}
+              <View className="items-center">
+                <Pressable
+                  onPress={pickAvatar}
+                  className="items-center justify-center overflow-hidden active:opacity-80"
+                  style={{
+                    width: 88,
+                    height: 88,
+                    borderRadius: 44,
+                    backgroundColor: "rgba(255,255,255,0.2)",
+                    borderWidth: 2,
+                    borderColor: "rgba(255,255,255,0.3)",
+                  }}
+                >
+                  {avatarUri ? (
+                    <Image
+                      source={{ uri: avatarUri }}
+                      style={{ width: 88, height: 88, borderRadius: 44 }}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Camera size={32} color="rgba(255,255,255,0.7)" />
+                  )}
+                </Pressable>
+                <Text className="text-sm text-white mt-3" style={{ opacity: 0.7 }}>
+                  {t("addChild.addPhoto")}
+                </Text>
+                <Text className="text-xl font-bold text-white mt-2">
+                  {t("addChild.title")}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Form card */}
+          <View className="mx-5 mt-6">
+            <View className="bg-white rounded-3xl p-6" style={{
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.06,
+              shadowRadius: 16,
+              elevation: 3,
+            }}>
+              {/* Name input */}
+              <View className="mb-5">
+                <Text className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 ml-1">
+                  {t("addChild.name")}
+                </Text>
+                <TextInput
+                  value={name}
+                  onChangeText={setName}
+                  placeholder={t("addChild.namePlaceholder")}
+                  placeholderTextColor="#C0C0C0"
+                  autoFocus
+                  className="h-12 border border-gray-200 rounded-xl px-4 text-base text-gray-900 bg-gray-50"
                 />
-              ) : (
-                <Camera size={32} color={colors.primary} />
-              )}
-            </Pressable>
-            <Text className="text-sm text-gray-500 mt-2">{t("addChild.addPhoto")}</Text>
+              </View>
+
+              {/* Birth date input */}
+              <View className="mb-6">
+                <Text className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 ml-1">
+                  {t("addChild.birthDate")}
+                </Text>
+                <DateInput value={birthDate} onChange={setBirthDate} mode="date" />
+              </View>
+
+              {/* Save button */}
+              <Button
+                title={t("addChild.title")}
+                onPress={handleSave}
+                loading={saving}
+                disabled={saving}
+              />
+            </View>
           </View>
-
-          {/* Name input */}
-          <Text className="text-sm font-semibold text-gray-700 mb-2">
-            {t("addChild.name")}
-          </Text>
-          <TextInput
-            value={name}
-            onChangeText={setName}
-            placeholder={t("addChild.namePlaceholder")}
-            placeholderTextColor="#9CA3AF"
-            autoFocus
-            className="bg-white h-14 px-4 rounded-2xl text-base text-gray-900 border border-gray-200 mb-6"
-          />
-
-          {/* Birth date input */}
-          <Text className="text-sm font-semibold text-gray-700 mb-2">
-            {t("addChild.birthDate")}
-          </Text>
-          <View className="mb-10">
-            <DateInput value={birthDate} onChange={setBirthDate} mode="date" />
-          </View>
-
-          {/* Save button */}
-          <Button
-            title={t("addChild.title")}
-            onPress={handleSave}
-            loading={saving}
-            disabled={saving}
-          />
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
