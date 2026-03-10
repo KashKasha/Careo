@@ -168,7 +168,7 @@ export default function ChildProfileScreen() {
         shadowRadius: 20,
         elevation: 6,
       }}>
-        <View style={{ backgroundColor: colors.primary, paddingTop: 8, paddingBottom: 24, paddingHorizontal: 24 }}>
+        <View style={{ backgroundColor: colors.primary, paddingTop: 60, paddingBottom: 24, paddingHorizontal: 24 }}>
           {/* Back button */}
           <Pressable
             onPress={() => router.back()}

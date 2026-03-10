@@ -12,7 +12,7 @@ interface HeaderProps {
 
 export default function Header({ title, onBack, rightAction }: HeaderProps) {
   return (
-    <SafeAreaView edges={["top"]} className="bg-background">
+    <SafeAreaView edges={["top"]} className="bg-background" style={{ paddingTop: 60 }}>
       <View className="flex-row items-center justify-between h-14 px-4">
         {/* Left: back button or spacer */}
         <View className="w-10 items-start">
